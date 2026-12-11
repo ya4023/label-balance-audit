@@ -53,6 +53,12 @@ class AuditFileTest(unittest.TestCase):
         report = audit_file(self.path, AuditConfig(min_count=1, key_field='id'))
         self.assertEqual(report.conflicts, [])
 
+    def test_custom_key_field_must_be_present(self) -> None:
+        self.write_rows([{'label': 'invoice', 'text': 'ok'}])
+        report = audit_file(self.path, AuditConfig(min_count=1, key_field='id'))
+        self.assertEqual(report.total_records, 0)
+        self.assertEqual(report.issues[0].reason, 'missing or empty id')
+
     def test_malformed_rows_are_reported(self) -> None:
         self.path.write_text(
             '{"label": "invoice", "text": "ok"}\n'
